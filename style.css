@@ -44,20 +44,15 @@ body.onboarding{padding-bottom:env(safe-area-inset-bottom)}body.onboarding #nav{
 .overview-hint{border-top:1px solid var(--line);margin:14px 0 0;padding-top:12px;font-size:12px;}.treatment-editor{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}.treatment-options{display:grid;gap:6px;margin-top:8px;}.treatment-options button{display:flex;align-items:center;gap:9px;min-height:44px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:7px 10px;text-align:left;font-size:13px;}.treatment-options button[aria-pressed="true"]{border-color:var(--accent);}.treatment-editor p{font-size:12px;}
 @media(max-width:350px){.treatment-week{gap:4px}.treatment-tile{border-radius:8px;min-height:32px}.treatment-day-label{font-size:10px}}
 
-/* 2.6.1 — iOS native date/time controls: contain intrinsic widths and align paired fields. */
-.card form,.form-grid>.field{min-width:0;max-width:100%}
-.form-grid>.field{grid-template-rows:1fr auto;align-items:end}
-.field>input,.field>select,.field>textarea{max-width:100%;min-width:0;box-sizing:border-box}
-.field>input[type="date"],.field>input[type="time"]{
-  display:block;appearance:none;-webkit-appearance:none;
-  width:100%;max-width:100%;min-width:0;
-  min-inline-size:0;max-inline-size:100%;
-  height:54px;padding:12px 8px;margin:0;
-  text-align:center;line-height:1.25;font-size:16px;
-}
-.field>input[type="date"]::-webkit-date-and-time-value,.field>input[type="time"]::-webkit-date-and-time-value{
-  min-width:0;margin:0;text-align:center;min-height:1.25em;
-}
-.field>input[type="date"]::-webkit-datetime-edit,.field>input[type="time"]::-webkit-datetime-edit{
-  min-width:0;padding:0;text-align:center;
-}
+/* 2.6.2: isolate native picker geometry from the visible field. */
+.card, .card form, .form-grid, .form-grid > *, .field { min-width: 0; max-width: 100%; }
+.form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.form-grid > .field { grid-template-rows: 1fr auto; align-items: end; }
+.field > input, .field > select, .field > textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.skin-picker { position: relative; display: block; width: 100%; max-width: 100%; min-width: 0; height: 54px; overflow: hidden; contain: inline-size; background: var(--bg); border: 1px solid var(--line); border-radius: 11px; }
+.skin-picker-value { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 6px; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); pointer-events: none; }
+.skin-picker > input:is([type="date"], [type="time"]) { position: absolute; inset: 0; display: block; width: 100%; max-width: 100%; min-width: 0; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-sizing: border-box; opacity: 0; cursor: pointer; font-size: 16px; -webkit-appearance: none; appearance: none; }
+.skin-picker > input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
+.skin-picker:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.skin-build { text-align: center; margin: 20px 0 8px; }
+@media (max-width: 350px) { .skin-picker-value { font-size: 14px; } .form-grid { gap: 9px; } }

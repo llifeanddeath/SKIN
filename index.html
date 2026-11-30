@@ -1,8 +1,58 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101210"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="SKIN."><title>SKIN. — Daily ritual</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><script>try{var p=JSON.parse(localStorage.getItem('skin.ritual.v1')||'{}').theme;var colors={kale:'#101210','sea-foam':'#0b1919',mist:'#e9eef2',andromeda:'#100e1e',black:'#000000',white:'#ffffff'};if(Object.prototype.hasOwnProperty.call(colors,p)){document.documentElement.dataset.theme=p;document.querySelector('meta[name="theme-color"]').content=colors[p]}}catch(e){}</script><link rel="stylesheet" href="style.css?v=2.6.1"><script defer src="sleep.js?v=2.6.1"></script><script defer src="app.js?v=2.6.1"></script></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101210"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="SKIN."><title>SKIN. — Daily ritual</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><script>try{var p=JSON.parse(localStorage.getItem('skin.ritual.v1')||'{}').theme;var colors={kale:'#101210','sea-foam':'#0b1919',mist:'#e9eef2',andromeda:'#100e1e',black:'#000000',white:'#ffffff'};if(Object.prototype.hasOwnProperty.call(colors,p)){document.documentElement.dataset.theme=p;document.querySelector('meta[name="theme-color"]').content=colors[p]}}catch(e){}</script><link rel="stylesheet" href="style.css?v=2.6.2"><script defer src="sleep.js?v=2.6.2"></script><script defer src="app.js?v=2.6.2"></script></head><body>
 <header class="top"><a class="brand" href="#today" aria-label="SKIN home">SKIN<span>.</span></a><span class="top-label">PERSONAL CARE / 03</span></header>
 <main id="main" aria-live="polite"></main>
 <nav aria-label="Main navigation" id="nav"></nav>
 <div id="toast" role="status" hidden></div>
 <template id="empty"></template>
+<script>
+/* Keep the original native inputs, labels, validation and app event handlers.
+   The visible surface is a separate, bounded element, not a WebKit date input. */
+(function () {
+  const main = document.getElementById('main');
+  const selector = 'input[type="date"], input[type="time"]';
+  function displayValue(input) {
+    if (!input.value) return input.type === 'date' ? 'Choose date' : 'Choose time';
+    if (input.type === 'time') {
+      const [h,m] = input.value.split(':').map(Number);
+      return (h % 12 || 12) + ':' + String(m).padStart(2,'0') + (h < 12 ? ' a.m.' : ' p.m.');
+    }
+    const [y,m,d] = input.value.split('-').map(Number);
+    const localDate = new Date(y,m-1,d,12);
+    return new Intl.DateTimeFormat('en-IE',{day:'numeric',month:'short',year:'numeric'}).format(localDate);
+  }
+  function sync(input) {
+    let wrap = input.parentElement;
+    if (!wrap || !wrap.classList.contains('skin-picker')) {
+      if (!wrap) return;
+      const box = document.createElement('div');
+      box.className = 'skin-picker';
+      const value = document.createElement('span');
+      value.className = 'skin-picker-value';
+      value.setAttribute('aria-hidden','true');
+      wrap.insertBefore(box,input);
+      box.append(value,input);
+      wrap = box;
+    }
+    const value = wrap.querySelector('.skin-picker-value');
+    const text = displayValue(input);
+    if (value.textContent !== text) value.textContent = text;
+  }
+  function update() {
+    main.querySelectorAll(selector).forEach(sync);
+    if (main.querySelector('#times-form') && !main.querySelector('.skin-build')) {
+      const version = document.createElement('p');
+      version.className = 'small skin-build';
+      version.textContent = 'SKIN. 2.6.2 · Layout fix';
+      main.append(version);
+    }
+  }
+  ['input','change','focusin'].forEach(event => main.addEventListener(event,e=>{
+    if (e.target.matches(selector)) sync(e.target);
+  },true));
+  new MutationObserver(update).observe(main,{childList:true,subtree:true});
+  update();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});
+})();
+</script>
 </body></html>
